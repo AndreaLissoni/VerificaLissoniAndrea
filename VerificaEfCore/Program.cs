@@ -87,7 +87,7 @@ List<Gioca> listaGioca = new List<Gioca>()
 listaGioca.ForEach(s=>db.Add(s));
 db.SaveChanges();
     }
-    
+   
     static void Main(string[] args)
     {
         var db=new CampionatoContext();
