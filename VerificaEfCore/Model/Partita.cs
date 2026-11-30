@@ -11,5 +11,5 @@ public class Partita
  public Campionato Campionato { get; set; }
  public string Stadio { get; set; }
  public List<Calciatore> Calciatores { get; set; }=[];
- 
+ public List<Designazione> designaziones { get; set; }=[]; 
 }

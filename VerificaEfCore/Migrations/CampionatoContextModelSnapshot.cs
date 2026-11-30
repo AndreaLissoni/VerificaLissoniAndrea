@@ -17,6 +17,32 @@ namespace VerificaEfCore.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("VerificaEfCore.Model.Arbitro", b =>
+                {
+                    b.Property<int>("ArbitroId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Città")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Cognome")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Età")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ArbitroId");
+
+                    b.ToTable("Arbitri");
+                });
+
             modelBuilder.Entity("VerificaEfCore.Model.Calciatore", b =>
                 {
                     b.Property<int>("Id")
@@ -65,6 +91,27 @@ namespace VerificaEfCore.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Campionati");
+                });
+
+            modelBuilder.Entity("VerificaEfCore.Model.Designazione", b =>
+                {
+                    b.Property<int>("ArbitroId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PartitaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("DataDiAssegnazione")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tariffa")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ArbitroId", "PartitaId");
+
+                    b.HasIndex("PartitaId");
+
+                    b.ToTable("Designazioni");
                 });
 
             modelBuilder.Entity("VerificaEfCore.Model.Gioca", b =>
@@ -124,6 +171,25 @@ namespace VerificaEfCore.Migrations
                         .HasForeignKey("PartitaId");
                 });
 
+            modelBuilder.Entity("VerificaEfCore.Model.Designazione", b =>
+                {
+                    b.HasOne("VerificaEfCore.Model.Arbitro", "Arbitro")
+                        .WithMany("Designaziones")
+                        .HasForeignKey("ArbitroId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VerificaEfCore.Model.Partita", "Partita")
+                        .WithMany("designaziones")
+                        .HasForeignKey("PartitaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Arbitro");
+
+                    b.Navigation("Partita");
+                });
+
             modelBuilder.Entity("VerificaEfCore.Model.Gioca", b =>
                 {
                     b.HasOne("VerificaEfCore.Model.Calciatore", "Calciatore")
@@ -154,6 +220,11 @@ namespace VerificaEfCore.Migrations
                     b.Navigation("Campionato");
                 });
 
+            modelBuilder.Entity("VerificaEfCore.Model.Arbitro", b =>
+                {
+                    b.Navigation("Designaziones");
+                });
+
             modelBuilder.Entity("VerificaEfCore.Model.Calciatore", b =>
                 {
                     b.Navigation("giocas");
@@ -167,6 +238,8 @@ namespace VerificaEfCore.Migrations
             modelBuilder.Entity("VerificaEfCore.Model.Partita", b =>
                 {
                     b.Navigation("Calciatores");
+
+                    b.Navigation("designaziones");
                 });
 #pragma warning restore 612, 618
         }

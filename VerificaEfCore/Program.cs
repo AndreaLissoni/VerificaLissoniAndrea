@@ -1,4 +1,7 @@
-﻿using VerificaEfCore.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure.Internal;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using VerificaEfCore.Data;
 using VerificaEfCore.Model;
 
 namespace VerificaEfCore;
@@ -86,14 +89,77 @@ List<Gioca> listaGioca = new List<Gioca>()
 
 listaGioca.ForEach(s=>db.Add(s));
 db.SaveChanges();
+
+
+
     }
-   
+   static void Q1(string paeseinput, CampionatoContext db)
+    {
+        db.Campionati.Where(s=>s.Paese.Equals(paeseinput)).ToList().ForEach(s=>Console.WriteLine($"nome: {s.Nome}"));
+    }
+    static void Q2(int goalinput, CampionatoContext db)
+    {
+         var risultato=db.Gioca.Where(s=>s.GoalSegnati>goalinput)
+         .Join(db.Calciatori,
+         a=>a.CalciatoreId,
+         b=>b.Id,
+         (a,b)=>new{Nome=b.Nome, Cognome=b.Cognome}
+         
+         ).ToList();
+        if (!db.Calciatori.Any())
+        {
+            Console.WriteLine("Giocatori non esistenti");
+        }
+
+        risultato.ForEach(s=>Console.WriteLine($"Nome: {s.Nome}, Cognome: {s.Cognome}"));
+    }
+
+    static void Q3(string nome,CampionatoContext db)
+    {
+        db.Campionati.Where(s=>s.Nome.Equals(nome))
+        .Join(db.Partite,
+         a=>a.Id,
+         b=>b.Id,
+         (a,b)=>new{data=a.DataInizio, NomeStadio=a.Nome}
+
+        ).ToList().ForEach(s=>Console.WriteLine($"DataInizio: {s.data}, NomeStadio: {s.NomeStadio}"));
+    }
+    static void Q3_1(string nome, CampionatoContext db)
+    {
+         db.Campionati.Where(s=>s.Nome.Equals(nome))
+        .Join(db.Partite,
+         a=>a.Id,
+         b=>b.Id,
+         (a,b)=>new{data=a.DataInizio, NomeStadio=a.Nome}
+
+        ).ToList().ForEach(s=>Console.WriteLine($"DataInizio: {s.data}, NomeStadio: {s.NomeStadio}"));
+    }
+
+    static void Q4(CampionatoContext db)
+    {
+        db.Calciatori.Join(db.Gioca,
+        a=>a.Id,
+        b=>b.Id,
+        (a,b)=>new{a,b}
+
+    ).GroupBy(s=>s.a.Cognome)
+    .Select(s=>new{Congome=s.Key, NumeroPartite=s.Count()});
+        
+    }
+    static void Q5(int id,CampionatoContext db)
+    {
+        db.Partite.Where(s=>s.Id.Equals(id));
+    }
     static void Main(string[] args)
     {
         var db=new CampionatoContext();
-        PopulateDb(db);
+        //PopulateDb(db);
+        //Q1("Italia", db);
+        //Q2(0,db);
+        //Q3("Serie A",db);
+        Q4(db);
         Console.ReadLine();
-;    }
+  }
 }
 
     
